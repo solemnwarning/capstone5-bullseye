@@ -1,3 +1,10 @@
+capstone (3.0.4-1~bpo8+1) jessie-backports; urgency=medium
+
+  * Adjust build-dependencies
+  * Rebuild for jessie-backports.
+
+ -- Hilko Bengen <bengen@debian.org>  Sun, 22 Jan 2017 13:19:00 +0100
+
 capstone (3.0.4-1) unstable; urgency=medium
 
   [ Pranith Kumar ]
