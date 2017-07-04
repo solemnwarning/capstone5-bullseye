@@ -67,7 +67,7 @@ Description: lightweight multi-architecture disassembly framework - Python bindi
 Package: python3-capstone
 Section: python
 Architecture: any
-Depends: ${shlibs:Depends}, ${misc:Depends}, ${python:Depends}, libcapstone3
+Depends: ${shlibs:Depends}, ${misc:Depends}, ${python3:Depends}, libcapstone3
 XB-Python3-Version: ${python:Versions}
 Description: lightweight multi-architecture disassembly framework - Python bindings
  Capstone is a lightweight multi-platform, multi-architecture disassembly
