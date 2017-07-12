@@ -1,3 +1,10 @@
+capstone (3.0.4-3) unstable; urgency=medium
+
+  [ Hilko Bengen ]
+  * Fix chroot build and add proper python3 dependency
+
+ -- Pranith Kumar <bobby.prani@gmail.com>  Tue, 04 Jul 2017 16:52:06 -0400
+
 capstone (3.0.4-2) unstable; urgency=medium
 
   [ Adrian Bunk ]
