@@ -1,9 +1,11 @@
 capstone (3.0.4-3) unstable; urgency=medium
 
-  [ Hilko Bengen ]
   * Fix chroot build and add proper python3 dependency
+  * Further modification after sponsoring request:
+    - Add overrides for clean, configure steps, set LD_LIBRARY_PATH for
+      tests
 
- -- Pranith Kumar <bobby.prani@gmail.com>  Tue, 04 Jul 2017 16:52:06 -0400
+ -- Hilko Bengen <bengen@debian.org>  Sun, 30 Jul 2017 14:26:50 +0200
 
 capstone (3.0.4-2) unstable; urgency=medium
 
