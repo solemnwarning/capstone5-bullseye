@@ -1,3 +1,17 @@
+capstone (3.0.4-4) unstable; urgency=medium
+
+  * Team upload
+  [ Raphaël Hertzog ]
+  * Set Maintainer field to Debian Security Tools
+    <team+pkg-security@tracker.debian.org>
+  * Update Vcs-Git and Vcs-Browser for the move to salsa.debian.org
+
+  [ Hilko Bengen ]
+  * Bump Standards-Version, Debhelper compat level
+  * Add Multi-Arch support
+
+ -- Hilko Bengen <bengen@debian.org>  Sat, 31 Mar 2018 23:04:14 +0200
+
 capstone (3.0.4-3) unstable; urgency=medium
 
   * Fix chroot build and add proper python3 dependency
