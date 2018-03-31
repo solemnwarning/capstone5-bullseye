@@ -1,9 +1,9 @@
 # Capstone Python bindings, by Nguyen Anh Quynnh <aquynh@gmail.com>
 import sys
+from platform import system
 _python2 = sys.version_info[0] < 3
 if _python2:
     range = xrange
-from . import arm, arm64, mips, ppc, sparc, systemz, x86, xcore
 
 __all__ = [
     'Cs',
@@ -90,6 +90,8 @@ __all__ = [
     'CS_GRP_IRET',
 
     'CsError',
+
+    '__version__',
 ]
 
 # Capstone C interface
@@ -97,6 +99,8 @@ __all__ = [
 # API version
 CS_API_MAJOR = 3
 CS_API_MINOR = 0
+
+__version__ = "%s.%s" %(CS_API_MAJOR, CS_API_MINOR)
 
 # architectures
 CS_ARCH_ARM = 0
@@ -226,11 +230,39 @@ if _found == False:
             break
         except OSError:
             pass
-    if _found == False:
-        raise ImportError("ERROR: fail to load the dynamic library.")
+
+# Attempt Darwin specific load (10.11 specific),
+# since LD_LIBRARY_PATH is not guaranteed to exist
+if (_found == False) and (system() == 'Darwin'):
+    _lib_path = '/usr/local/lib/'
+    for _lib in _all_libs:
+        try:
+            _lib_file = join(_lib_path, _lib)
+            # print "Trying to load:", _lib_file
+            _cs = ctypes.cdll.LoadLibrary(_lib_file)
+            _found = True
+            break
+        except OSError:
+            pass
+
+if _found == False:
+    raise ImportError("ERROR: fail to load the dynamic library.")
 
 
 # low-level structure for C code
+
+def copy_ctypes(src):
+    """Returns a new ctypes object which is a bitwise copy of an existing one"""
+    dst = type(src)()
+    ctypes.memmove(ctypes.byref(dst), ctypes.byref(src), ctypes.sizeof(type(src)))
+    return dst
+
+def copy_ctypes_list(src):
+    return [copy_ctypes(n) for n in src]
+
+# Weird import placement because these modules are needed by the below code but need the above functions
+from . import arm, arm64, mips, ppc, sparc, systemz, x86, xcore
+
 class _cs_arch(ctypes.Union):
     _fields_ = (
         ('arm64', arm64.CsArm64),
@@ -303,8 +335,13 @@ class CsError(Exception):
     def __init__(self, errno):
         self.errno = errno
 
-    def __str__(self):
-        return _cs.cs_strerror(self.errno)
+    if _python2:
+        def __str__(self):
+            return _cs.cs_strerror(self.errno)
+
+    else:
+        def __str__(self):
+            return _cs.cs_strerror(self.errno).decode()
 
 
 # return the core's version
@@ -408,14 +445,6 @@ def cs_disasm_lite(arch, mode, code, offset, count=0):
     status = _cs.cs_close(ctypes.byref(csh))
     if status != CS_ERR_OK:
         raise CsError(status)
-
-
-# alternately
-def copy_ctypes(src):
-    """Returns a new ctypes object which is a bitwise copy of an existing one"""
-    dst = type(src)()
-    ctypes.pointer(dst)[0] = src
-    return dst
 
 
 # Python-style class to disasm code
@@ -542,12 +571,12 @@ class CsInsn(object):
 
         attr = object.__getattribute__
         if not attr(self, '_cs')._detail:
-            return None
+            raise AttributeError(name)
         _dict = attr(self, '__dict__')
         if 'operands' not in _dict:
             self.__gen_detail()
         if name not in _dict:
-            return None
+            raise AttributeError(name)
         return _dict[name]
 
     # get the last error code
@@ -875,8 +904,7 @@ def debug():
 
     all_archs = ""
     keys = archs.keys()
-    keys.sort()
-    for k in keys:
+    for k in sorted(keys):
         if cs_support(archs[k]):
             all_archs += "-%s" % k
 
