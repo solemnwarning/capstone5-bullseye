@@ -1,6 +1,8 @@
 #!/usr/bin/make -f
 # -*- makefile -*-
 
+include /usr/share/dpkg/architecture.mk
+
 %:
 	dh $@ --parallel --with python2,python3
 
@@ -9,7 +11,8 @@ override_dh_auto_configure \
 override_dh_auto_build \
 override_dh_auto_test \
 override_dh_auto_install:
-	$(patsubst override_%,%,$@)
+	$(patsubst override_%,%,$@) -- \
+		LIBDIRARCH=lib/$(DEB_HOST_MULTIARCH)
 	$(patsubst override_%,%,$@) --sourcedirectory=bindings/python --buildsystem=pybuild
 
 override_dh_auto_test: export LD_LIBRARY_PATH := $(LD_LIBRARY_PATH):$(CURDIR)
