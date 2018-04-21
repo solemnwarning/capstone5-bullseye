@@ -1,3 +1,10 @@
+capstone (3.0.4-5) unstable; urgency=medium
+
+  * Team upload
+  * Add python3-distutils dependency to python3-capstone (Closes: #896265)
+
+ -- Hilko Bengen <bengen@debian.org>  Sat, 21 Apr 2018 15:54:38 +0200
+
 capstone (3.0.4-4) unstable; urgency=medium
 
   * Team upload
