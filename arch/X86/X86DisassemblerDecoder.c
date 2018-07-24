@@ -483,6 +483,8 @@ static int readPrefixes(struct InternalInstruction *insn)
 	bool hasAdSize = false;
 	bool hasOpSize = false;
 
+	//initialize to an impossible value
+	insn->necessaryPrefixLocation = insn->readerCursor - 1;
 	while (isPrefix) {
 		if (insn->mode == MODE_64BIT) {
 			// eliminate consecutive redundant REX bytes in front
@@ -543,9 +545,8 @@ static int readPrefixes(struct InternalInstruction *insn)
 			 * - it is followed by an xchg instruction
 			 * then it should be disassembled as a xacquire/xrelease not repne/rep.
 			 */
-			if ((byte == 0xf2 || byte == 0xf3) &&
-					((nextByte == 0xf0) |
-					 ((nextByte & 0xfe) == 0x86 || (nextByte & 0xf8) == 0x90)))
+			if (((nextByte == 0xf0) ||
+				((nextByte & 0xfe) == 0x86 || (nextByte & 0xf8) == 0x90)))
 				insn->xAcquireRelease = true;
 			/*
 			 * Also if the byte is 0xf3, and the following condition is met:
@@ -723,7 +724,13 @@ static int readPrefixes(struct InternalInstruction *insn)
 						| (xFromEVEX2of4(insn->vectorExtensionPrefix[1]) << 1)
 						| (bFromEVEX2of4(insn->vectorExtensionPrefix[1]) << 0);
 				}
-
+				switch (ppFromEVEX3of4(insn->vectorExtensionPrefix[2])) {
+					default:
+						break;
+					case VEX_PREFIX_66:
+						hasOpSize = true;
+						break;
+				}
 				//dbgprintf(insn, "Found EVEX prefix 0x%hhx 0x%hhx 0x%hhx 0x%hhx",
 				//		insn->vectorExtensionPrefix[0], insn->vectorExtensionPrefix[1],
 				//		insn->vectorExtensionPrefix[2], insn->vectorExtensionPrefix[3]);
@@ -764,6 +771,13 @@ static int readPrefixes(struct InternalInstruction *insn)
 					| (xFromVEX2of3(insn->vectorExtensionPrefix[1]) << 1)
 					| (bFromVEX2of3(insn->vectorExtensionPrefix[1]) << 0);
 
+			}
+			switch (ppFromVEX3of3(insn->vectorExtensionPrefix[2])) {
+				default:
+					break;
+				case VEX_PREFIX_66:
+					hasOpSize = true;
+					break;
 			}
 		}
 	} else if (byte == 0xc5) {
@@ -1502,7 +1516,6 @@ static int readDisplacement(struct InternalInstruction *insn)
 			break;
 	}
 
-	insn->consumedDisplacement = true;
 	return 0;
 }
 

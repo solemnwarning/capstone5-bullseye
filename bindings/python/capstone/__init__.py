@@ -1,5 +1,5 @@
 # Capstone Python bindings, by Nguyen Anh Quynnh <aquynh@gmail.com>
-import sys
+import os, sys
 from platform import system
 _python2 = sys.version_info[0] < 3
 if _python2:
@@ -216,33 +216,34 @@ _found = False
 def _load_lib(path):
     lib_file = join(path, _lib)
     #print("Trying to load %s" %lib_file)
-    try:
+    if os.path.exists(lib_file):
         return ctypes.cdll.LoadLibrary(lib_file)
-    except OSError:
+    else:
         # if we're on linux, try again with .so.3 extension
         if lib_file.endswith('.so'):
-            try:
+            if os.path.exists(lib_file + '.3'):
                 return ctypes.cdll.LoadLibrary(lib_file + '.3')
-            except OSError:
-                return None
-        return None
+    return None
 
 _cs = None
 
 # Loading attempts, in order
+# - user-provided environment variable
 # - pkg_resources can get us the path to the local libraries
 # - we can get the path to the local libraries by parsing our filename
 # - global load
 # - python's lib directory
 # - last-gasp attempt at some hardcoded paths on darwin and linux
 
-_path_list = [pkg_resources.resource_filename(__name__, 'lib'),
+_path_list = [os.getenv('LIBCAPSTONE_PATH', None),
+              pkg_resources.resource_filename(__name__, 'lib'),
               join(split(__file__)[0], 'lib'),
               '',
               distutils.sysconfig.get_python_lib(),
               "/usr/local/lib/" if sys.platform == 'darwin' else '/usr/lib64']
 
 for _path in _path_list:
+    if _path is None: continue
     _cs = _load_lib(_path)
     if _cs is not None: break
 else:
@@ -540,6 +541,10 @@ class CsInsn(object):
         raise CsError(CS_ERR_DETAIL)
 
     def __gen_detail(self):
+        if self._raw.id == 0:
+            # do nothing in skipdata mode
+            return
+
         arch = self._cs.arch
         if arch == CS_ARCH_ARM:
             (self.usermode, self.vector_size, self.vector_data, self.cps_mode, self.cps_flag, self.cc, self.update_flags, \
@@ -576,6 +581,8 @@ class CsInsn(object):
         if 'operands' not in _dict:
             self.__gen_detail()
         if name not in _dict:
+            if self._raw.id == 0:
+                raise CsError(CS_ERR_SKIPDATA)
             raise AttributeError(name)
         return _dict[name]
 
