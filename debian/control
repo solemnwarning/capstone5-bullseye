@@ -2,8 +2,6 @@ Source: capstone
 Priority: optional
 Maintainer: Debian Security Tools <team+pkg-security@tracker.debian.org>
 Uploaders: Pranith Kumar <bobby.prani@gmail.com>
-X-Python-Version: >= 2.7
-X-Python3-Version: >= 3.5
 Build-Depends: debhelper (>= 10),
                dh-python,
                python-all-dev, python3-all-dev,
