@@ -51,6 +51,18 @@ Description: lightweight multi-architecture disassembly framework - library
   - Special support for embedding into firmware or OS kernel.
   - Distributed under the open source BSD license.
 
+Package: capstone-tool
+Section: libs
+Architecture: any
+Multi-Arch: allowed
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: lightweight multi-architecture disassembly framework - command line tool
+ Capstone is a lightweight multi-platform, multi-architecture disassembly
+ framework.
+ .
+ This package contains cstool, a command-line tool to disassemble
+ hexadecimal strings.
+
 Package: python-capstone
 Section: python
 Architecture: any
