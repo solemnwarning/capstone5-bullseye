@@ -1,3 +1,10 @@
+capstone (3.0.5-2) unstable; urgency=medium
+
+  * Team upload
+  * Add fix for loading libcapstone, remove old typos patch (Closes: #904496)
+
+ -- Hilko Bengen <bengen@debian.org>  Wed, 25 Jul 2018 15:23:12 +0200
+
 capstone (3.0.5-1) unstable; urgency=medium
 
   * Team upload
