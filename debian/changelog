@@ -1,3 +1,10 @@
+capstone (3.0.5-3) unstable; urgency=medium
+
+  * Fix FTBFS by setting LD_LIBRARY_PATH for tests so that the Python
+    tests find libcapstone.so.3
+
+ -- Hilko Bengen <bengen@debian.org>  Fri, 27 Jul 2018 13:35:12 +0200
+
 capstone (3.0.5-2) unstable; urgency=medium
 
   * Team upload
