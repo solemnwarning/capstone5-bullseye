@@ -1,3 +1,13 @@
+capstone (3.0.5-4) unstable; urgency=medium
+
+  * Team upload
+  * Drop unneeded dh --parallel parameter
+  * Bump Debhelper compat level
+  * Replace dh_install --fail-missing
+  * Bump Standards-Version
+
+ -- Hilko Bengen <bengen@debian.org>  Sun, 10 Feb 2019 23:18:26 +0100
+
 capstone (3.0.5-3) unstable; urgency=medium
 
   * Fix FTBFS by setting LD_LIBRARY_PATH for tests so that the Python
