@@ -1,3 +1,11 @@
+capstone (4.0.1+really+3.0.5-1) unstable; urgency=medium
+
+  * Team upload
+  * Revert repository to 3.0.5-4 to fix botched upload (Closes: #922960,
+    #922846)
+
+ -- Hilko Bengen <bengen@debian.org>  Tue, 26 Feb 2019 22:35:27 +0100
+
 capstone (3.0.5-4) unstable; urgency=medium
 
   * Team upload
