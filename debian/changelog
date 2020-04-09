@@ -1,3 +1,22 @@
+capstone (3.0.5-5) unstable; urgency=medium
+
+  [ Samuel Henrique ]
+  * [2a3f288] Add salsa-ci.yml
+  * [51395a1] Configure git-buildpackage for Debian
+
+  [ Debian Janitor ]
+  * [9fb1041] Use secure copyright file specification URI.
+  * [328f3c8] Use secure URI in Homepage field.
+  * [5fbb143] Set debhelper-compat version in Build-Depends.
+  * [a7f0fb4] Set upstream metadata fields: Bug-Database, Bug-Submit,
+              Repository, Repository-Browse.
+  * [0ffee93] Update standards version to 4.4.1, no changes needed.
+
+  [ Sandro Tosi ]
+  * [e934384] Drop python2 support; Closes: #936273
+
+ -- Sandro Tosi <morph@debian.org>  Thu, 09 Apr 2020 12:08:22 -0400
+
 capstone (3.0.5-4) unstable; urgency=medium
 
   * Team upload
