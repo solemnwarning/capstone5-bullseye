@@ -35,12 +35,11 @@ type mode =
   |	CS_MODE_MICRO		(* MicroMips mode (MIPS architecture) *)
   |	CS_MODE_MIPS3		(* Mips3 mode (MIPS architecture) *)
   |	CS_MODE_MIPS32R6	(* Mips32-R6 mode (MIPS architecture) *)
+  |	CS_MODE_MIPSGP64	(* MipsGP64 mode (MIPS architecture) *)
   |	CS_MODE_V9			(* SparcV9 mode (Sparc architecture) *)
   |	CS_MODE_BIG_ENDIAN	(* big-endian mode *)
   |	CS_MODE_MIPS32		(* Mips32 mode (for Mips) *)
   |	CS_MODE_MIPS64		(* Mips64 mode (for Mips) *)
-  | CS_MODE_QPX         (* Quad Processing eXtensions mode (PowerPC) *)
-
 
 
 (* Runtime option for the disassembled engine *)
@@ -52,12 +51,6 @@ type opt_type =
   |	CS_OPT_SKIPDATA		(* Skip data when disassembling. Then engine is in SKIPDATA mode. *)
   |	CS_OPT_SKIPDATA_SETUP 	(* Setup user-defined function for SKIPDATA option *)
 
-
-(* Common instruction operand access types - to be consistent across all architectures. *)
-(* It is possible to combine access types, for example: CS_AC_READ | CS_AC_WRITE *)
-let _CS_AC_INVALID = 0;;	(* Uninitialized/invalid access type. *)
-let _CS_AC_READ    = 1 lsl 0;; (* Operand read from memory or register. *)
-let _CS_AC_WRITE   = 1 lsl 1;; (* Operand write to memory or register. *)
 
 (* Runtime option value (associated with option type above) *)
 let _CS_OPT_OFF = 0L;; (* Turn OFF an option - default option of CS_OPT_DETAIL, CS_OPT_SKIPDATA. *)
@@ -81,7 +74,6 @@ let _CS_GRP_CALL    = 2;;  (* all call instructions *)
 let _CS_GRP_RET     = 3;;  (* all return instructions *)
 let _CS_GRP_INT     = 4;;  (* all interrupt instructions (int+syscall) *)
 let _CS_GRP_IRET    = 5;;  (* all interrupt return instructions *)
-let _CS_GRP_PRIVILEGE = 6;;  (* all privileged instructions *)
 
 type cs_arch =
 	| CS_INFO_ARM of cs_arm

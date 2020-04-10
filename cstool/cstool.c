@@ -3,7 +3,8 @@
 #include <ctype.h>
 #include <errno.h>
 
-#include <capstone/capstone.h>
+#include <capstone.h>
+
 
 void print_insn_detail_x86(csh ud, cs_mode mode, cs_insn *ins);
 void print_insn_detail_arm(csh handle, cs_insn *ins);
@@ -13,7 +14,6 @@ void print_insn_detail_ppc(csh handle, cs_insn *ins);
 void print_insn_detail_sparc(csh handle, cs_insn *ins);
 void print_insn_detail_sysz(csh handle, cs_insn *ins);
 void print_insn_detail_xcore(csh handle, cs_insn *ins);
-void print_insn_detail_m68k(csh handle, cs_insn *ins);
 
 void print_string_hex(char *comment, unsigned char *str, size_t len)
 {
@@ -85,15 +85,16 @@ static void usage(char *prog)
 
 	if (cs_support(CS_ARCH_ARM)) {
 		printf("        arm:       arm\n");
-		printf("        armb:      arm + big endian\n");
-		printf("        arml:      arm + little endian\n");
+		printf("        armbe:     arm + big endian\n");
 		printf("        thumb:     thumb mode\n");
 		printf("        thumbbe:   thumb + big endian\n");
-		printf("        thumble:   thumb + billtle endian\n");
+		printf("        cortexm:   thumb + cortex-m extensions\n");
+
 	}
 
 	if (cs_support(CS_ARCH_ARM64)) {
 		printf("        arm64:     aarch64 mode\n");
+		printf("        arm64be:   aarch64 + big endian\n");
 	}
 
 	if (cs_support(CS_ARCH_MIPS)) {
@@ -119,11 +120,6 @@ static void usage(char *prog)
 	if (cs_support(CS_ARCH_XCORE)) {
 		printf("        xcore:     xcore\n");
 	}
-	
-	if (cs_support(CS_ARCH_M68K)) {
-		printf("        m68k:      m68k + big endian\n");
-		printf("        m68k40:    m68k_040\n");
-	}
 
 	printf("\n");
 }
@@ -140,6 +136,7 @@ int main(int argc, char **argv)
 	cs_mode md;
 	cs_arch arch;
 	bool detail_flag = false;
+	bool x86_att_syntax = false;
 
 	if (argc != 3 && argc != 4 && argc != 5) {
 		usage(argv[0]);
@@ -186,146 +183,91 @@ int main(int argc, char **argv)
 		}
 	}
 
-	if (!strcmp(mode, "arm")) {
+	if (!strcmp(mode, "arm") || !strcmp(mode, "arml") || !strcmp(mode, "armle")) {
 		arch = CS_ARCH_ARM;
-		err = cs_open(CS_ARCH_ARM, CS_MODE_ARM, &handle);
-	}
-
-	if (!strcmp(mode, "armb")) {
+		md = CS_MODE_ARM | CS_MODE_LITTLE_ENDIAN;
+	} else if (!strcmp(mode, "armb") || !strcmp(mode, "armbe") ) {
 		arch = CS_ARCH_ARM;
-		err = cs_open(CS_ARCH_ARM, CS_MODE_ARM + CS_MODE_BIG_ENDIAN, &handle);
-	}
-
-	if (!strcmp(mode, "arml")) {
+		md = CS_MODE_ARM | CS_MODE_BIG_ENDIAN;
+	} else if (!strcmp(mode, "thumb") || !strcmp(mode, "thumble")) {
 		arch = CS_ARCH_ARM;
-		err = cs_open(CS_ARCH_ARM, CS_MODE_ARM + CS_MODE_LITTLE_ENDIAN, &handle);
-	}
-
-	if (!strcmp(mode, "thumb")) {
+		md = CS_MODE_THUMB | CS_MODE_LITTLE_ENDIAN;
+	} else if (!strcmp(mode, "thumbbe")) {
 		arch = CS_ARCH_ARM;
-		err = cs_open(CS_ARCH_ARM, CS_MODE_THUMB + CS_MODE_LITTLE_ENDIAN, &handle);
-	}
-
-	if (!strcmp(mode, "thumbbe")) {
+		md = CS_MODE_THUMB | CS_MODE_BIG_ENDIAN;
+	} else if (!strcmp(mode, "cortexm")) {
 		arch = CS_ARCH_ARM;
-		err = cs_open(CS_ARCH_ARM, CS_MODE_THUMB + CS_MODE_BIG_ENDIAN, &handle);
-	}
-
-	if (!strcmp(mode, "thumble")) {
-		arch = CS_ARCH_ARM;
-		err = cs_open(CS_ARCH_ARM, CS_MODE_ARM + CS_MODE_LITTLE_ENDIAN, &handle);
-	}
-
-	if (!strcmp(mode, "arm64")) {
+		md = CS_MODE_THUMB | CS_MODE_MCLASS | CS_MODE_LITTLE_ENDIAN;
+	} else if (!strcmp(mode, "arm64")) {
 		arch = CS_ARCH_ARM64;
-		err = cs_open(CS_ARCH_ARM64, CS_MODE_LITTLE_ENDIAN, &handle);
-	}
-
-	if (!strcmp(mode, "mips")) {
+		md = CS_MODE_LITTLE_ENDIAN;
+	} else if (!strcmp(mode, "arm64be")) {
+		arch = CS_ARCH_ARM64;
+		md = CS_MODE_BIG_ENDIAN;
+	} else if (!strcmp(mode, "mips")) {
 		arch = CS_ARCH_MIPS;
-		err = cs_open(CS_ARCH_MIPS, CS_MODE_MIPS32 + CS_MODE_LITTLE_ENDIAN, &handle);
-	}
-
-	if (!strcmp(mode, "mipsbe")) {
+		md = CS_MODE_MIPS32 | CS_MODE_LITTLE_ENDIAN;
+	} else if (!strcmp(mode, "mipsbe")) {
 		arch = CS_ARCH_MIPS;
-		err = cs_open(CS_ARCH_MIPS, CS_MODE_MIPS32 + CS_MODE_BIG_ENDIAN, &handle);
-	}
-
-	if (!strcmp(mode, "mips64")) {
+		md = CS_MODE_MIPS32 | CS_MODE_BIG_ENDIAN;
+	} else if (!strcmp(mode, "mips64")) {
 		arch = CS_ARCH_MIPS;
-		err = cs_open(CS_ARCH_MIPS, CS_MODE_MIPS64 + CS_MODE_BIG_ENDIAN, &handle);
-	}
-
-	if (!strcmp(mode, "mips64be")) {
+		md = CS_MODE_MIPS64 | CS_MODE_LITTLE_ENDIAN;
+	} else if (!strcmp(mode, "mips64be")) {
 		arch = CS_ARCH_MIPS;
-		err = cs_open(CS_ARCH_MIPS, CS_MODE_MIPS64 + CS_MODE_BIG_ENDIAN, &handle);
-	}
-
-	if (!strcmp(mode, "x16")) {
+		md = CS_MODE_MIPS64 | CS_MODE_BIG_ENDIAN;
+	} else if (!strcmp(mode, "x16")) {
+		arch = CS_ARCH_X86;
 		md = CS_MODE_16;
+	} else if (!strcmp(mode, "x32")) {
 		arch = CS_ARCH_X86;
-		err = cs_open(CS_ARCH_X86, CS_MODE_16, &handle);
-	}
-
-	if (!strcmp(mode, "x32")) {
 		md = CS_MODE_32;
+	} else if (!strcmp(mode, "x64")) {
 		arch = CS_ARCH_X86;
-		err = cs_open(CS_ARCH_X86, CS_MODE_32, &handle);
-	}
-
-	if (!strcmp(mode, "x64")) {
 		md = CS_MODE_64;
+	} else if (!strcmp(mode, "x16att")) {
 		arch = CS_ARCH_X86;
-		err = cs_open(CS_ARCH_X86, CS_MODE_64, &handle);
-	}
-
-	if (!strcmp(mode, "x16att")) {
 		md = CS_MODE_16;
+		x86_att_syntax = true;
+	} else if (!strcmp(mode,"x32att")) {
 		arch = CS_ARCH_X86;
-		err = cs_open(CS_ARCH_X86, CS_MODE_16, &handle);
-		if (!err) {
-			cs_option(handle, CS_OPT_SYNTAX, CS_OPT_SYNTAX_ATT);
-		}
-	}
-
-	if (!strcmp(mode,"x32att")) {
 		md = CS_MODE_32;
+		x86_att_syntax = true;
+	} else if (!strcmp(mode,"x64att")) {
 		arch = CS_ARCH_X86;
-		err = cs_open(CS_ARCH_X86, CS_MODE_32, &handle);
-		if (!err) {
-			cs_option(handle, CS_OPT_SYNTAX, CS_OPT_SYNTAX_ATT);
-		}
-	}
-
-	if (!strcmp(mode,"x64att")) {
 		md = CS_MODE_64;
-		arch = CS_ARCH_X86;
-		err = cs_open(CS_ARCH_X86, CS_MODE_64, &handle);
-		if (!err) {
-			cs_option(handle, CS_OPT_SYNTAX, CS_OPT_SYNTAX_ATT);
-		}
-	}
-
-	if (!strcmp(mode,"ppc64")) {
+		x86_att_syntax = true;
+	} else if (!strcmp(mode,"ppc64")) {
 		arch = CS_ARCH_PPC;
-		err = cs_open(CS_ARCH_PPC, CS_MODE_64+CS_MODE_LITTLE_ENDIAN, &handle);
-	}
-
-	if (!strcmp(mode,"ppc64be")) {
+		md = CS_MODE_64 | CS_MODE_LITTLE_ENDIAN;
+	} else if (!strcmp(mode,"ppc64be")) {
 		arch = CS_ARCH_PPC;
-		err = cs_open(CS_ARCH_PPC,CS_MODE_64+CS_MODE_BIG_ENDIAN, &handle);
-	}
-
-	if (!strcmp(mode,"sparc")) {
+		md = CS_MODE_64 | CS_MODE_BIG_ENDIAN;
+	} else if (!strcmp(mode,"sparc")) {
 		arch = CS_ARCH_SPARC;
-		err = cs_open(CS_ARCH_SPARC, CS_MODE_BIG_ENDIAN, &handle);
-	}
-
-	if (!strcmp(mode, "systemz") || !strcmp(mode, "sysz") || !strcmp(mode, "s390x")) {
+		md = CS_MODE_BIG_ENDIAN;
+	} else if (!strcmp(mode, "systemz") || !strcmp(mode, "sysz") || !strcmp(mode, "s390x")) {
 		arch = CS_ARCH_SYSZ;
-		err = cs_open(CS_ARCH_SYSZ, CS_MODE_BIG_ENDIAN, &handle);
-	}
-
-	if (!strcmp(mode,"xcore")) {
+		md = CS_MODE_BIG_ENDIAN;
+	} else if (!strcmp(mode,"xcore")) {
 		arch = CS_ARCH_XCORE;
-		err = cs_open(CS_ARCH_XCORE, CS_MODE_BIG_ENDIAN, &handle);
-	}
-	
-	if (!strcmp(mode,"m68k")) {
-		arch = CS_ARCH_M68K;
-		err = cs_open(CS_ARCH_M68K, CS_MODE_BIG_ENDIAN, &handle);
-	}
-	
-	if (!strcmp(mode,"m68k40")) {
-		arch = CS_ARCH_M68K;
-		err = cs_open(CS_ARCH_M68K, CS_MODE_M68K_040, &handle);
+		md = CS_MODE_BIG_ENDIAN;
+	} else {
+		printf("ERROR: unknown architecture '%s'!\n", mode);
+		usage(argv[0]);
+		return -1;
 	}
 
+	err = cs_open(arch, md, &handle);
 
 	if (err) {
 		printf("ERROR: Failed on cs_open(), quit!\n");
 		usage(argv[0]);
 		return -1;
+	}
+
+	if (arch == CS_ARCH_X86 && x86_att_syntax) {
+		cs_option(handle, CS_OPT_SYNTAX, CS_OPT_SYNTAX_ATT);
 	}
 
 	if (detail_flag) {
@@ -340,6 +282,8 @@ int main(int argc, char **argv)
 			int j;
 			printf("%"PRIx64"  ", insn[i].address);
 			for (j = 0; j < insn[i].size; j++) {
+				if (j > 0)
+					putchar(' ');
 				printf("%02x", insn[i].bytes[j]);
 			}
 			// X86 instruction size is variable.
@@ -354,37 +298,36 @@ int main(int argc, char **argv)
 			printf("  %s\t%s\n", insn[i].mnemonic, insn[i].op_str);
 
 			if (detail_flag) {
-				switch(arch) {
-					default: break;
+				if (arch == CS_ARCH_X86) {
+					print_insn_detail_x86(handle, md, &insn[i]);
+				}
 
-					case CS_ARCH_X86:
-							 print_insn_detail_x86(handle, md, &insn[i]);
-							 break;
+				if (arch == CS_ARCH_ARM) {
+					print_insn_detail_arm(handle, &insn[i]);
+				}
 
-					case CS_ARCH_ARM:
-							 print_insn_detail_arm(handle, &insn[i]);
-							 break;
-					case CS_ARCH_ARM64:
-							 print_insn_detail_arm64(handle,&insn[i]);
-							 break;
-					case CS_ARCH_MIPS:
-							 print_insn_detail_mips(handle, &insn[i]);
-							 break;
-					case CS_ARCH_PPC:
-							 print_insn_detail_ppc(handle, &insn[i]);
-							 break;
-					case CS_ARCH_SPARC:
-							 print_insn_detail_sparc(handle, &insn[i]);
-							 break;
-					case CS_ARCH_SYSZ:
-							 print_insn_detail_sysz(handle, &insn[i]);
-							 break;
-					case CS_ARCH_XCORE:
-							 print_insn_detail_xcore(handle, &insn[i]);
-							 break;
-					case CS_ARCH_M68K:
-							 print_insn_detail_m68k(handle, &insn[i]);
-							 break;
+				if (arch == CS_ARCH_ARM64) {
+					print_insn_detail_arm64(handle,&insn[i]);
+				}
+
+				if (arch == CS_ARCH_MIPS) {
+					print_insn_detail_mips(handle, &insn[i]);
+				}
+
+				if (arch == CS_ARCH_PPC) {
+					print_insn_detail_ppc(handle, &insn[i]);
+				}
+
+				if (arch == CS_ARCH_SPARC) {
+					print_insn_detail_sparc(handle, &insn[i]);
+				}
+
+				if (arch == CS_ARCH_SYSZ) {
+					print_insn_detail_sysz(handle, &insn[i]);
+				}
+
+				if (arch == CS_ARCH_XCORE) {
+					print_insn_detail_xcore(handle, &insn[i]);
 				}
 
 				if (insn[i].detail->groups_count) {
@@ -400,7 +343,6 @@ int main(int argc, char **argv)
 				printf("\n");
 			}
 		}
-
 		cs_free(insn, count);
 	} else {
 		printf("ERROR: invalid assembly code\n");

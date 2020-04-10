@@ -7,15 +7,15 @@ from capstone.x86 import *
 from xprint import to_hex, to_x, to_x_32
 
 
-X86_CODE64 = b"\x55\x48\x8b\x05\xb8\x13\x00\x00\x8f\xe8\x60\xcd\xe2\x07"
+X86_CODE64 = b"\x55\x48\x8b\x05\xb8\x13\x00\x00"
 X86_CODE16 = b"\x8d\x4c\x32\x08\x01\xd8\x81\xc6\x34\x12\x00\x00\x05\x23\x01\x00\x00\x36\x8b\x84\x91\x23\x01\x00\x00\x41\x8d\x84\x39\x89\x67\x00\x00\x8d\x87\x89\x67\x00\x00\xb4\xc6"
 X86_CODE32 = b"\x8d\x4c\x32\x08\x01\xd8\x81\xc6\x34\x12\x00\x00\x05\x23\x01\x00\x00\x36\x8b\x84\x91\x23\x01\x00\x00\x41\x8d\x84\x39\x89\x67\x00\x00\x8d\x87\x89\x67\x00\x00\xb4\xc6"
 
 all_tests = (
-        (CS_ARCH_X86, CS_MODE_16, X86_CODE16, "X86 16bit (Intel syntax)", None),
+        (CS_ARCH_X86, CS_MODE_16, X86_CODE16, "X86 16bit (Intel syntax)", 0),
         (CS_ARCH_X86, CS_MODE_32, X86_CODE32, "X86 32 (AT&T syntax)", CS_OPT_SYNTAX_ATT),
-        (CS_ARCH_X86, CS_MODE_32, X86_CODE32, "X86 32 (Intel syntax)", None),
-        (CS_ARCH_X86, CS_MODE_64, X86_CODE64, "X86 64 (Intel syntax)", None),
+        (CS_ARCH_X86, CS_MODE_32, X86_CODE32, "X86 32 (Intel syntax)", 0),
+        (CS_ARCH_X86, CS_MODE_64, X86_CODE64, "X86 64 (Intel syntax)", 0),
         )
 
 
@@ -63,10 +63,6 @@ def print_insn_detail(mode, insn):
             if insn.sib_scale != 0:
                 print("\t\tsib_scale: %d" % (insn.sib_scale))
 
-    # XOP CC type
-    if insn.xop_cc != X86_XOP_CC_INVALID:
-        print("\txop_cc: %u" % (insn.xop_cc))
-
     # SSE CC type
     if insn.sse_cc != X86_SSE_CC_INVALID:
         print("\tsse_cc: %u" % (insn.sse_cc))
@@ -99,6 +95,8 @@ def print_insn_detail(mode, insn):
                 print("\t\toperands[%u].type: REG = %s" % (c, insn.reg_name(i.reg)))
             if i.type == X86_OP_IMM:
                 print("\t\toperands[%u].type: IMM = 0x%s" % (c, to_x(i.imm)))
+            if i.type == X86_OP_FP:
+                print("\t\toperands[%u].type: FP = %f" % (c, i.fp))
             if i.type == X86_OP_MEM:
                 print("\t\toperands[%u].type: MEM" % c)
                 if i.mem.segment != 0:
@@ -122,27 +120,6 @@ def print_insn_detail(mode, insn):
 
             print("\t\toperands[%u].size: %u" % (c, i.size))
 
-            if i.access == CS_AC_READ:
-                print("\t\toperands[%u].access: READ\n" % (c))
-            elif i.access == CS_AC_WRITE:
-                print("\t\toperands[%u].access: WRITE\n" % (c))
-            elif i.access == CS_AC_READ | CS_AC_WRITE:
-                print("\t\toperands[%u].access: READ | WRITE\n" % (c))
-
-    (regs_read, regs_write) = insn.regs_access()
-
-    if len(regs_read) > 0:
-        print("\tRegisters read:", end="")
-        for r in regs_read:
-            print(" %s" %(insn.reg_name(r)), end="")
-        print("")
-
-    if len(regs_write) > 0:
-        print("\tRegisters modified:", end="")
-        for r in regs_write:
-            print(" %s" %(insn.reg_name(r)), end="")
-        print("")
-
 
 # ## Test class Cs
 def test_class():
@@ -157,7 +134,7 @@ def test_class():
             md = Cs(arch, mode)
             md.detail = True
 
-            if syntax is not None:
+            if syntax != 0:
                 md.syntax = syntax
 
             for insn in md.disasm(code, 0x1000):

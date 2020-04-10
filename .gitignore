@@ -1,5 +1,3 @@
-.DS_Store
-
 # Object files
 *.o
 *.ko
@@ -48,7 +46,7 @@ bindings/ocaml/test_xcore
 
 
 # test binaries
-tests/test_basic
+tests/test
 tests/test_detail
 tests/test_iter
 tests/test_arm
@@ -61,8 +59,17 @@ tests/test_sparc
 tests/test_systemz
 tests/test_xcore
 tests/*.static
+tests/test_basic
 tests/test_customized_mnem
+
+tests/test_m680x
 tests/test_m68k
+tests/test_tms320c64x
+tests/test_evm
+
+# regress binaries
+suite/regress/invalid_read_in_print_operand
+
 
 # vim tmp file
 *.swp
@@ -81,7 +88,6 @@ ProjectUpgradeLog.log
 Debug/
 Release/
 ipch/
-build*/
 *.sdf
 *.opensdf
 *.suo
@@ -89,6 +95,9 @@ build*/
 *.backup
 *.VC.db
 *.VC.opendb
+
+# CMake build directories
+build*/
 
 # Xcode
 xcode/Capstone.xcodeproj/xcuserdata
@@ -102,5 +111,6 @@ test_iter_benchmark
 
 
 *.s
+.DS_Store
 
 cstool/cstool

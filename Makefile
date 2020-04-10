@@ -8,6 +8,12 @@ include functions.mk
 # Verbose output?
 V ?= 0
 
+OS := $(shell uname)
+ifeq ($(OS),Darwin)
+LIBARCHS = i386 x86_64
+PREFIX ?= /usr/local
+endif
+
 ifeq ($(PKG_EXTRA),)
 PKG_VERSION = $(PKG_MAJOR).$(PKG_MINOR)
 else
@@ -15,10 +21,7 @@ PKG_VERSION = $(PKG_MAJOR).$(PKG_MINOR).$(PKG_EXTRA)
 endif
 
 ifeq ($(CROSS),)
-CC ?= cc
-AR ?= ar
 RANLIB ?= ranlib
-STRIP ?= strip
 else
 CC = $(CROSS)gcc
 AR = $(CROSS)ar
@@ -37,7 +40,7 @@ ifneq (,$(findstring yes,$(CAPSTONE_X86_ATT_DISABLE)))
 CFLAGS += -DCAPSTONE_X86_ATT_DISABLE
 endif
 
-CFLAGS += -fPIC -Wall -Iinclude
+CFLAGS += -fPIC -Wall -Wwrite-strings -Iinclude
 
 ifeq ($(CAPSTONE_USE_SYS_DYN_MEM),yes)
 CFLAGS += -DCAPSTONE_USE_SYS_DYN_MEM
@@ -53,9 +56,6 @@ CFLAGS += -mmacosx-version-min=10.5 \
 		  -fno-builtin
 endif
 
-CFLAGS += $(foreach arch,$(LIBARCHS),-arch $(arch))
-LDFLAGS += $(foreach arch,$(LIBARCHS),-arch $(arch))
-
 PREFIX ?= /usr
 DESTDIR ?=
 ifndef BUILDDIR
@@ -65,7 +65,7 @@ else
 BLDIR = $(abspath $(BUILDDIR))
 OBJDIR = $(BLDIR)/obj
 endif
-INCDIR ?= $(PREFIX)/include
+INCDIR = $(DESTDIR)$(PREFIX)/include
 
 UNAME_S := $(shell uname -s)
 
@@ -73,20 +73,20 @@ LIBDIRARCH ?= lib
 # Uncomment the below line to installs x86_64 libs to lib64/ directory.
 # Or better, pass 'LIBDIRARCH=lib64' to 'make install/uninstall' via 'make.sh'.
 #LIBDIRARCH ?= lib64
-LIBDIR ?= $(PREFIX)/$(LIBDIRARCH)
-BINDIR = $(PREFIX)/bin
+LIBDIR = $(DESTDIR)$(PREFIX)/$(LIBDIRARCH)
+BINDIR = $(DESTDIR)$(PREFIX)/bin
 
-LIBDATADIR ?= $(LIBDIR)
+LIBDATADIR = $(LIBDIR)
 
 # Don't redefine $LIBDATADIR when global environment variable
 # USE_GENERIC_LIBDATADIR is set. This is used by the pkgsrc framework.
 
 ifndef USE_GENERIC_LIBDATADIR
 ifeq ($(UNAME_S), FreeBSD)
-LIBDATADIR = $(PREFIX)/libdata
+LIBDATADIR = $(DESTDIR)$(PREFIX)/libdata
 endif
 ifeq ($(UNAME_S), DragonFly)
-LIBDATADIR = $(PREFIX)/libdata
+LIBDATADIR = $(DESTDIR)$(PREFIX)/libdata
 endif
 endif
 
@@ -103,8 +103,6 @@ DEP_ARM += arch/ARM/ARMGenDisassemblerTables.inc
 DEP_ARM += arch/ARM/ARMGenInstrInfo.inc
 DEP_ARM += arch/ARM/ARMGenRegisterInfo.inc
 DEP_ARM += arch/ARM/ARMGenSubtargetInfo.inc
-DEP_ARM += arch/ARM/ARMMappingInsn.inc
-DEP_ARM += arch/ARM/ARMMappingInsnOp.inc
 
 LIBOBJ_ARM =
 ifneq (,$(findstring arm,$(CAPSTONE_ARCHS)))
@@ -121,8 +119,6 @@ DEP_ARM64 += arch/AArch64/AArch64GenInstrInfo.inc
 DEP_ARM64 += arch/AArch64/AArch64GenSubtargetInfo.inc
 DEP_ARM64 += arch/AArch64/AArch64GenDisassemblerTables.inc
 DEP_ARM64 += arch/AArch64/AArch64GenRegisterInfo.inc
-DEP_ARM64 += arch/AArch64/AArch64MappingInsn.inc
-DEP_ARM64 += arch/AArch64/AArch64MappingInsnOp.inc
 
 LIBOBJ_ARM64 =
 ifneq (,$(findstring aarch64,$(CAPSTONE_ARCHS)))
@@ -135,25 +131,12 @@ ifneq (,$(findstring aarch64,$(CAPSTONE_ARCHS)))
 endif
 
 
-DEP_M68K =
-DEP_M68K += arch/M68K/M68KDisassembler.h
-DEP_M68K += arch/M68K/M68KInstPrinter.h
-
-LIBOBJ_M68K =
-ifneq (,$(findstring m68k,$(CAPSTONE_ARCHS)))
-	CFLAGS += -DCAPSTONE_HAS_M68K
-	LIBOBJ_M68K += $(OBJDIR)/arch/M68K/M68KInstPrinter.o
-	LIBOBJ_M68K += $(OBJDIR)/arch/M68K/M68KDisassembler.o
-	LIBOBJ_M68K += $(OBJDIR)/arch/M68K/M68KModule.o
-endif
-
 DEP_MIPS =
 DEP_MIPS += arch/Mips/MipsGenAsmWriter.inc
 DEP_MIPS += arch/Mips/MipsGenDisassemblerTables.inc
 DEP_MIPS += arch/Mips/MipsGenInstrInfo.inc
 DEP_MIPS += arch/Mips/MipsGenRegisterInfo.inc
 DEP_MIPS += arch/Mips/MipsGenSubtargetInfo.inc
-DEP_MIPS += arch/Mips/MipsMappingInsn.inc
 
 LIBOBJ_MIPS =
 ifneq (,$(findstring mips,$(CAPSTONE_ARCHS)))
@@ -171,7 +154,6 @@ DEP_PPC += arch/PowerPC/PPCGenInstrInfo.inc
 DEP_PPC += arch/PowerPC/PPCGenSubtargetInfo.inc
 DEP_PPC += arch/PowerPC/PPCGenDisassemblerTables.inc
 DEP_PPC += arch/PowerPC/PPCGenRegisterInfo.inc
-DEP_PPC += arch/PowerPC/PPCMappingInsn.inc
 
 LIBOBJ_PPC =
 ifneq (,$(findstring powerpc,$(CAPSTONE_ARCHS)))
@@ -189,7 +171,6 @@ DEP_SPARC += arch/Sparc/SparcGenInstrInfo.inc
 DEP_SPARC += arch/Sparc/SparcGenSubtargetInfo.inc
 DEP_SPARC += arch/Sparc/SparcGenDisassemblerTables.inc
 DEP_SPARC += arch/Sparc/SparcGenRegisterInfo.inc
-DEP_SPARC += arch/Sparc/SparcMappingInsn.inc
 
 LIBOBJ_SPARC =
 ifneq (,$(findstring sparc,$(CAPSTONE_ARCHS)))
@@ -207,7 +188,6 @@ DEP_SYSZ += arch/SystemZ/SystemZGenInstrInfo.inc
 DEP_SYSZ += arch/SystemZ/SystemZGenSubtargetInfo.inc
 DEP_SYSZ += arch/SystemZ/SystemZGenDisassemblerTables.inc
 DEP_SYSZ += arch/SystemZ/SystemZGenRegisterInfo.inc
-DEP_SYSZ += arch/SystemZ/SystemZMappingInsn.inc
 
 LIBOBJ_SYSZ =
 ifneq (,$(findstring systemz,$(CAPSTONE_ARCHS)))
@@ -233,9 +213,6 @@ DEP_X86 += arch/X86/X86GenAsmWriter1$(X86_REDUCE).inc
 DEP_X86 += arch/X86/X86GenDisassemblerTables$(X86_REDUCE).inc
 DEP_X86 += arch/X86/X86GenInstrInfo$(X86_REDUCE).inc
 DEP_X86 += arch/X86/X86GenRegisterInfo.inc
-DEP_X86 += arch/X86/X86MappingInsn$(X86_REDUCE).inc
-DEP_X86 += arch/X86/X86MappingInsnOp$(X86_REDUCE).inc
-DEP_X86 += arch/X86/X86ImmSize.inc
 
 LIBOBJ_X86 =
 ifneq (,$(findstring x86,$(CAPSTONE_ARCHS)))
@@ -259,7 +236,6 @@ DEP_XCORE += arch/XCore/XCoreGenAsmWriter.inc
 DEP_XCORE += arch/XCore/XCoreGenInstrInfo.inc
 DEP_XCORE += arch/XCore/XCoreGenDisassemblerTables.inc
 DEP_XCORE += arch/XCore/XCoreGenRegisterInfo.inc
-DEP_XCORE += arch/XCore/XCoreMappingInsn.inc
 
 LIBOBJ_XCORE =
 ifneq (,$(findstring xcore,$(CAPSTONE_ARCHS)))
@@ -273,21 +249,22 @@ endif
 
 LIBOBJ =
 LIBOBJ += $(OBJDIR)/cs.o $(OBJDIR)/utils.o $(OBJDIR)/SStream.o $(OBJDIR)/MCInstrDesc.o $(OBJDIR)/MCRegisterInfo.o
-LIBOBJ += $(LIBOBJ_ARM) $(LIBOBJ_ARM64) $(LIBOBJ_M68K) $(LIBOBJ_MIPS) $(LIBOBJ_PPC) $(LIBOBJ_SPARC) $(LIBOBJ_SYSZ) $(LIBOBJ_X86) $(LIBOBJ_XCORE)
+LIBOBJ += $(LIBOBJ_ARM) $(LIBOBJ_ARM64) $(LIBOBJ_MIPS) $(LIBOBJ_PPC) $(LIBOBJ_SPARC) $(LIBOBJ_SYSZ) $(LIBOBJ_X86) $(LIBOBJ_XCORE)
 LIBOBJ += $(OBJDIR)/MCInst.o
 
 
-ifeq ($(PKG_EXTRA),)
-PKGCFGDIR = $(LIBDATADIR)/pkgconfig
-else
 PKGCFGDIR ?= $(LIBDATADIR)/pkgconfig
-endif
-
-API_MAJOR=$(shell echo `grep -e CS_API_MAJOR include/capstone/capstone.h | grep -v = | awk '{print $$3}'` | awk '{print $$1}')
+API_MAJOR=$(shell echo `grep -e CS_API_MAJOR include/capstone.h | grep -v = | awk '{print $$3}'` | awk '{print $$1}')
 VERSION_EXT =
 
-IS_APPLE := $(shell $(CC) -dM -E - < /dev/null | grep __apple_build_version__ | wc -l | tr -d " ")
+IS_APPLE := $(shell $(CC) -dM -E - < /dev/null | grep -cm 1 -e __apple_build_version__ -e __APPLE_CC__)
 ifeq ($(IS_APPLE),1)
+# on MacOS, compile in Universal format by default
+MACOS_UNIVERSAL ?= yes
+ifeq ($(MACOS_UNIVERSAL),yes)
+CFLAGS += $(foreach arch,$(LIBARCHS),-arch $(arch))
+LDFLAGS += $(foreach arch,$(LIBARCHS),-arch $(arch))
+endif
 EXT = dylib
 VERSION_EXT = $(API_MAJOR).$(EXT)
 $(LIBNAME)_LDFLAGS += -dynamiclib -install_name lib$(LIBNAME).$(VERSION_EXT) -current_version $(PKG_MAJOR).$(PKG_MINOR).$(PKG_EXTRA) -compatibility_version $(PKG_MAJOR).$(PKG_MINOR)
@@ -301,6 +278,8 @@ CFLAGS += -D_FORTIFY_SOURCE=0
 endif
 endif
 else
+CFLAGS += $(foreach arch,$(LIBARCHS),-arch $(arch))
+LDFLAGS += $(foreach arch,$(LIBARCHS),-arch $(arch))
 $(LIBNAME)_LDFLAGS += -shared
 # Cygwin?
 IS_CYGWIN := $(shell $(CC) -dumpmachine | grep -i cygwin | wc -l)
@@ -331,11 +310,11 @@ endif
 
 ifeq ($(CAPSTONE_SHARED),yes)
 ifeq ($(IS_MINGW),1)
-LIBRARY = $(BLDIR)/$(LIBNAME).$(VERSION_EXT)
+LIBRARY = $(BLDIR)/$(LIBNAME).$(EXT)
 else ifeq ($(IS_CYGWIN),1)
-LIBRARY = $(BLDIR)/$(LIBNAME).$(VERSION_EXT)
+LIBRARY = $(BLDIR)/$(LIBNAME).$(EXT)
 else	# *nix
-LIBRARY = $(BLDIR)/lib$(LIBNAME).$(VERSION_EXT)
+LIBRARY = $(BLDIR)/lib$(LIBNAME).$(EXT)
 CFLAGS += -fvisibility=hidden
 endif
 endif
@@ -356,11 +335,11 @@ PKGCFGF = $(BLDIR)/$(LIBNAME).pc
 
 all: $(LIBRARY) $(ARCHIVE) $(PKGCFGF)
 ifeq (,$(findstring yes,$(CAPSTONE_BUILD_CORE_ONLY)))
-	@V=$(V) $(MAKE) -C cstool
+	@V=$(V) CC=$(CC) $(MAKE) -C cstool
 ifndef BUILDDIR
-	cd tests && $(MAKE)
+	$(MAKE) -C tests
 else
-	cd tests && $(MAKE) BUILDDIR=$(BLDIR)
+	$(MAKE) -C tests BUILDDIR=$(BLDIR)
 endif
 	$(call install-library,$(BLDIR)/tests/)
 endif
@@ -375,11 +354,10 @@ else
 endif
 endif
 
-$(LIBOBJ): config.mk *.h include/capstone/*.h
+$(LIBOBJ): *.h include/*.h config.mk
 
 $(LIBOBJ_ARM): $(DEP_ARM)
 $(LIBOBJ_ARM64): $(DEP_ARM64)
-$(LIBOBJ_M68K): $(DEP_M68K)
 $(LIBOBJ_MIPS): $(DEP_MIPS)
 $(LIBOBJ_PPC): $(DEP_PPC)
 $(LIBOBJ_SPARC): $(DEP_SPARC)
@@ -407,32 +385,32 @@ else
 endif
 
 install: $(PKGCFGF) $(ARCHIVE) $(LIBRARY)
-	mkdir -p $(DESTDIR)$(LIBDIR)
-	$(call install-library,$(DESTDIR)$(LIBDIR))
+	mkdir -p $(LIBDIR)
+	$(call install-library,$(LIBDIR))
 ifeq ($(CAPSTONE_STATIC),yes)
-	$(INSTALL_DATA) $(ARCHIVE) $(DESTDIR)$(LIBDIR)
+	$(INSTALL_DATA) $(ARCHIVE) $(LIBDIR)
 endif
-	mkdir -p $(DESTDIR)$(INCDIR)/$(LIBNAME)
-	$(INSTALL_DATA) include/capstone/*.h $(DESTDIR)$(INCDIR)/$(LIBNAME)
-	mkdir -p $(DESTDIR)$(PKGCFGDIR)
-	$(INSTALL_DATA) $(PKGCFGF) $(DESTDIR)$(PKGCFGDIR)
-	mkdir -p $(DESTDIR)$(BINDIR)
-	$(INSTALL_LIB) cstool/cstool $(DESTDIR)$(BINDIR)
+	mkdir -p $(INCDIR)/$(LIBNAME)
+	$(INSTALL_DATA) include/*.h $(INCDIR)/$(LIBNAME)
+	mkdir -p $(PKGCFGDIR)
+	$(INSTALL_DATA) $(PKGCFGF) $(PKGCFGDIR)/
+	mkdir -p $(BINDIR)
+	$(INSTALL_LIB) cstool/cstool $(BINDIR)
 
 uninstall:
-	rm -rf $(DESTDIR)$(INCDIR)/$(LIBNAME)
-	rm -f $(DESTDIR)$(LIBDIR)/lib$(LIBNAME).*
-	rm -f $(DESTDIR)$(PKGCFGDIR)/$(LIBNAME).pc
-	rm -f $(DESTDIR)$(BINDIR)/cstool
+	rm -rf $(INCDIR)/$(LIBNAME)
+	rm -f $(LIBDIR)/lib$(LIBNAME).*
+	rm -f $(PKGCFGDIR)/$(LIBNAME).pc
+	rm -f $(BINDIR)/cstool
 
 clean:
 	rm -f $(LIBOBJ)
-	rm -f $(BLDIR)/lib$(LIBNAME).* $(BLDIR)/$(LIBNAME).*
+	rm -f $(BLDIR)/lib$(LIBNAME).* $(BLDIR)/$(LIBNAME).pc
 	rm -f $(PKGCFGF)
 	$(MAKE) -C cstool clean
 
 ifeq (,$(findstring yes,$(CAPSTONE_BUILD_CORE_ONLY)))
-	cd tests && $(MAKE) clean
+	$(MAKE) -C tests clean
 	rm -f $(BLDIR)/tests/lib$(LIBNAME).$(EXT)
 endif
 
@@ -441,9 +419,9 @@ ifdef BUILDDIR
 endif
 
 ifeq (,$(findstring yes,$(CAPSTONE_BUILD_CORE_ONLY)))
-	cd bindings/python && $(MAKE) clean
-	cd bindings/java && $(MAKE) clean
-	cd bindings/ocaml && $(MAKE) clean
+	$(MAKE) -C bindings/python clean
+	$(MAKE) -C bindings/java clean
+	$(MAKE) -C bindings/ocaml clean
 endif
 
 
@@ -459,17 +437,15 @@ dist:
 	git archive --format=zip --prefix=capstone-$(DIST_VERSION)/ $(TAG) > capstone-$(DIST_VERSION).zip
 
 
-TESTS = test_basic test_detail test_arm test_arm64 test_m68k test_mips test_ppc test_sparc
+TESTS = test_basic test_detail test_arm test_arm64 test_mips test_ppc test_sparc
 TESTS += test_systemz test_x86 test_xcore test_iter
 TESTS += test_basic.static test_detail.static test_arm.static test_arm64.static
-TESTS += test_m68k.static test_mips.static test_ppc.static test_sparc.static
+TESTS += test_mips.static test_ppc.static test_sparc.static
 TESTS += test_systemz.static test_x86.static test_xcore.static
 TESTS += test_skipdata test_skipdata.static test_iter.static
-check:
-	@for t in $(TESTS); do \
-		echo Check $$t ... ; \
-		LD_LIBRARY_PATH=./tests ./tests/$$t > /dev/null && echo OK || echo FAILED; \
-	done
+check: $(TESTS)
+test_%:
+	./tests/$@ > /dev/null && echo OK || echo FAILED
 
 $(OBJDIR)/%.o: %.c
 	@mkdir -p $(@D)
@@ -486,7 +462,7 @@ define install-library
 	$(INSTALL_LIB) $(LIBRARY) $1
 	$(if $(VERSION_EXT),
 		cd $1 && \
-		rm -f lib$(LIBNAME).$(EXT) && \
+		mv lib$(LIBNAME).$(EXT) lib$(LIBNAME).$(VERSION_EXT) && \
 		ln -s lib$(LIBNAME).$(VERSION_EXT) lib$(LIBNAME).$(EXT))
 endef
 else
@@ -507,12 +483,11 @@ endef
 
 
 define generate-pkgcfg
-	mkdir -p $(BLDIR)
 	echo 'Name: capstone' > $(PKGCFGF)
 	echo 'Description: Capstone disassembly engine' >> $(PKGCFGF)
 	echo 'Version: $(PKG_VERSION)' >> $(PKGCFGF)
 	echo 'libdir=$(LIBDIR)' >> $(PKGCFGF)
-	echo 'includedir=$(INCDIR)' >> $(PKGCFGF)
+	echo 'includedir=$(INCDIR)/capstone' >> $(PKGCFGF)
 	echo 'archive=$${libdir}/libcapstone.a' >> $(PKGCFGF)
 	echo 'Libs: -L$${libdir} -lcapstone' >> $(PKGCFGF)
 	echo 'Cflags: -I$${includedir}' >> $(PKGCFGF)

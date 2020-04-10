@@ -3,9 +3,9 @@
 from __future__ import print_function
 import sys, re
 
-INCL_DIR = '../include/capstone/'
+INCL_DIR = '../include/'
 
-include = [ 'arm.h', 'arm64.h', 'm68k.h', 'mips.h', 'x86.h', 'ppc.h', 'sparc.h', 'systemz.h', 'xcore.h' ]
+include = [ 'arm.h', 'arm64.h', 'mips.h', 'x86.h', 'ppc.h', 'sparc.h', 'systemz.h', 'xcore.h' ]
 
 template = {
     'java': {
@@ -16,7 +16,6 @@ template = {
             # prefixes for constant filenames of all archs - case sensitive
             'arm.h': 'Arm',
             'arm64.h': 'Arm64',
-            'm68k.h': 'M68k',
             'mips.h': 'Mips',
             'x86.h': 'X86',
             'ppc.h': 'Ppc',
@@ -34,7 +33,6 @@ template = {
             # prefixes for constant filenames of all archs - case sensitive
             'arm.h': 'arm',
             'arm64.h': 'arm64',
-            'm68k.h': 'm68k',
             'mips.h': 'mips',
             'x86.h': 'x86',
             'ppc.h': 'ppc',
@@ -53,7 +51,6 @@ template = {
             'arm.h': 'arm',
             'arm64.h': 'arm64',
             'mips.h': 'mips',
-            'm68k.h': 'm68k',
             'x86.h': 'x86',
             'ppc.h': 'ppc',
             'sparc.h': 'sparc',
@@ -69,8 +66,8 @@ MARKUP = '//>'
 
 def gen(lang):
     global include, INCL_DIR
-    templ = template[lang]
     print('Generating bindings for', lang)
+    templ = template[lang]
     for target in include:
         prefix = templ[target]
         outfile = open(templ['out_file'] %(prefix), 'wb')   # open as binary prevents windows newlines
@@ -91,16 +88,6 @@ def gen(lang):
             if line == '' or line.startswith('//'):
                 continue
 
-            if line.startswith('#define '):
-                line = line[8:]     #cut off define
-                xline = re.split('\s+', line, 1)     #split to at most 2 express
-                if len(xline) != 2:
-                    continue
-                if '(' in xline[0] or ')' in xline[0]:      #does it look like a function
-                    continue
-                xline.insert(1, '=')            # insert an = so the expression below can parse it
-                line = ' '.join(xline)
-
             if not line.startswith(prefix.upper()):
                 continue
 
@@ -108,9 +95,6 @@ def gen(lang):
             for t in tmp:
                 t = t.strip()
                 if not t or t.startswith('//'): continue
-                # hacky: remove type cast (uint64_t)
-                t = t.replace('(uint64_t)', '')
-                t = re.sub(r'\((\d+)ULL << (\d+)\)', r'\1 << \2', t)    # (1ULL<<1) to 1 << 1
                 f = re.split('\s+', t)
 
                 if f[0].startswith(prefix.upper()):
@@ -143,16 +127,12 @@ def gen(lang):
 
 def main():
     try:
-        if sys.argv[1] == 'all':
-            for key in template.keys():
-                gen(key)
-        else:
-            gen(sys.argv[1])
+        gen(sys.argv[1])
     except:
         raise RuntimeError("Unsupported binding %s" % sys.argv[1])
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
-        print("Usage:", sys.argv[0], " <bindings: java|python|ocaml|all>")
+        print("Usage:", sys.argv[0], " <bindings: java|python|ocaml>")
         sys.exit(1)
     main()

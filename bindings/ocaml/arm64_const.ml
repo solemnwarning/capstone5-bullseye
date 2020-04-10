@@ -567,8 +567,8 @@ let _ARM64_REG_V31 = 259;;
 let _ARM64_REG_ENDING = 260;;
 
 (* alias registers *)
-let _ARM64_REG_IP1 = _ARM64_REG_X16;;
-let _ARM64_REG_IP0 = _ARM64_REG_X17;;
+let _ARM64_REG_IP0 = _ARM64_REG_X16;;
+let _ARM64_REG_IP1 = _ARM64_REG_X17;;
 let _ARM64_REG_FP = _ARM64_REG_X29;;
 let _ARM64_REG_LR = _ARM64_REG_X30;;
 
@@ -1026,9 +1026,7 @@ let _ARM64_INS_IC = 448;;
 let _ARM64_INS_DC = 449;;
 let _ARM64_INS_AT = 450;;
 let _ARM64_INS_TLBI = 451;;
-let _ARM64_INS_NEGS = 452;;
-let _ARM64_INS_NGCS = 453;;
-let _ARM64_INS_ENDING = 454;;
+let _ARM64_INS_ENDING = 452;;
 
 (* Group of ARM64 instructions *)
 
@@ -1036,10 +1034,6 @@ let _ARM64_GRP_INVALID = 0;;
 
 (* Generic groups *)
 let _ARM64_GRP_JUMP = 1;;
-let _ARM64_GRP_CALL = 2;;
-let _ARM64_GRP_RET = 3;;
-let _ARM64_GRP_INT = 4;;
-let _ARM64_GRP_PRIVILEGE = 6;;
 
 (* Architecture-specific groups *)
 let _ARM64_GRP_CRYPTO = 128;;

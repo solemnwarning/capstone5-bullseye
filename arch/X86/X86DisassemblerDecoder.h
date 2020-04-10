@@ -14,7 +14,7 @@
  *===----------------------------------------------------------------------===*/
 
 /* Capstone Disassembly Engine */
-/* By Nguyen Anh Quynh <aquynh@gmail.com>, 2013-2015 */
+/* By Nguyen Anh Quynh <aquynh@gmail.com>, 2013-2014 */
 
 #ifndef CS_X86_DISASSEMBLERDECODER_H
 #define CS_X86_DISASSEMBLERDECODER_H
@@ -23,6 +23,9 @@
 #include <libkern/libkern.h>
 #else
 #include <stdio.h>
+#endif
+#if !defined(_MSC_VER) || !defined(_KERNEL_MODE)
+#include <stdint.h>
 #endif
 
 #include "X86DisassemblerDecoderCommon.h"
@@ -352,15 +355,7 @@
   ENTRY(DR4)        \
   ENTRY(DR5)        \
   ENTRY(DR6)        \
-  ENTRY(DR7)        \
-  ENTRY(DR8)        \
-  ENTRY(DR9)        \
-  ENTRY(DR10)        \
-  ENTRY(DR11)        \
-  ENTRY(DR12)        \
-  ENTRY(DR13)        \
-  ENTRY(DR14)        \
-  ENTRY(DR15)
+  ENTRY(DR7)
 
 #define REGS_CONTROL  \
   ENTRY(CR0)          \
@@ -610,6 +605,11 @@ typedef struct InternalInstruction {
   /* The value of the vector extension prefix(EVEX/VEX/XOP), if present */
   uint8_t vectorExtensionPrefix[4];
 
+  /* Offsets from the start of the instruction to the pieces of data, which is
+     needed to find relocation entries for adding symbolic operands */
+  uint8_t displacementOffset;
+  uint8_t immediateOffset;
+
   // end-of-zero-members
 
   /* Reader interface (C) */
@@ -650,11 +650,6 @@ typedef struct InternalInstruction {
   uint8_t immediateSize;
 
   uint8_t immSize;	// immediate size for X86_OP_IMM operand
-
-  /* Offsets from the start of the instruction to the pieces of data, which is
-     needed to find relocation entries for adding symbolic operands */
-  uint8_t displacementOffset;
-  uint8_t immediateOffset;
 
   /* opcode state */
 

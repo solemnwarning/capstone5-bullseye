@@ -8,7 +8,7 @@
 #include <caml/alloc.h>
 #include <caml/fail.h>
 
-#include "capstone/capstone.h"
+#include "../../include/capstone.h"
 
 #define ARR_SIZE(a) (sizeof(a)/sizeof(a[0]))
 
@@ -122,7 +122,7 @@ CAMLprim value _cs_disasm(cs_arch arch, csh handle, const uint8_t * code, size_t
 						if (lcount > 0) {
 							array = caml_alloc(lcount, 0);
 							for (i = 0; i < lcount; i++) {
-								tmp2 = caml_alloc(6, 0);
+								tmp2 = caml_alloc(4, 0);
 								switch(insn[j-1].detail->arm.operands[i].type) {
 									case ARM_OP_REG:
 									case ARM_OP_SYSREG:
@@ -147,12 +147,11 @@ CAMLprim value _cs_disasm(cs_arch arch, csh handle, const uint8_t * code, size_t
 										break;
 									case ARM_OP_MEM:
 										tmp = caml_alloc(1, 6);
-										tmp3 = caml_alloc(5, 0);
+										tmp3 = caml_alloc(4, 0);
 										Store_field(tmp3, 0, Val_int(insn[j-1].detail->arm.operands[i].mem.base));
 										Store_field(tmp3, 1, Val_int(insn[j-1].detail->arm.operands[i].mem.index));
 										Store_field(tmp3, 2, Val_int(insn[j-1].detail->arm.operands[i].mem.scale));
 										Store_field(tmp3, 3, Val_int(insn[j-1].detail->arm.operands[i].mem.disp));
-										Store_field(tmp3, 4, Val_int(insn[j-1].detail->arm.operands[i].mem.lshift));
 										Store_field(tmp, 0, tmp3);
 										break;
 									case ARM_OP_SETEND:
@@ -168,8 +167,6 @@ CAMLprim value _cs_disasm(cs_arch arch, csh handle, const uint8_t * code, size_t
 								Store_field(tmp2, 1, tmp3);
 								Store_field(tmp2, 2, tmp);
 								Store_field(tmp2, 3, Val_bool(insn[j-1].detail->arm.operands[i].subtracted));
-								Store_field(tmp2, 4, Val_int(insn[j-1].detail->arm.operands[i].access));
-								Store_field(tmp2, 5, Val_int(insn[j-1].detail->arm.operands[i].neon_lane));
 								Store_field(array, i, tmp2);
 							}
 						} else	// empty list
@@ -316,7 +313,7 @@ CAMLprim value _cs_disasm(cs_arch arch, csh handle, const uint8_t * code, size_t
 					case CS_ARCH_X86:
 						arch_info = caml_alloc(1, 3);
 
-						op_info_val = caml_alloc(17, 0);
+						op_info_val = caml_alloc(15, 0);
 
 						// fill prefix
 						lcount = list_count(insn[j-1].detail->x86.prefix, ARR_SIZE(insn[j-1].detail->x86.prefix));
@@ -356,12 +353,10 @@ CAMLprim value _cs_disasm(cs_arch arch, csh handle, const uint8_t * code, size_t
 
 						Store_field(op_info_val, 9, Val_int(insn[j-1].detail->x86.sib_base));
 
-						Store_field(op_info_val, 10, Val_int(insn[j-1].detail->x86.xop_cc));
-						Store_field(op_info_val, 11, Val_int(insn[j-1].detail->x86.sse_cc));
-						Store_field(op_info_val, 12, Val_int(insn[j-1].detail->x86.avx_cc));
-						Store_field(op_info_val, 13, Val_int(insn[j-1].detail->x86.avx_sae));
-						Store_field(op_info_val, 14, Val_int(insn[j-1].detail->x86.avx_rm));
-						Store_field(op_info_val, 15, Val_int(insn[j-1].detail->x86.eflags));
+						Store_field(op_info_val, 10, Val_int(insn[j-1].detail->x86.sse_cc));
+						Store_field(op_info_val, 11, Val_int(insn[j-1].detail->x86.avx_cc));
+						Store_field(op_info_val, 12, Val_int(insn[j-1].detail->x86.avx_sae));
+						Store_field(op_info_val, 13, Val_int(insn[j-1].detail->x86.avx_rm));
 
 						lcount = insn[j-1].detail->x86.op_count;
 						if (lcount > 0) {
@@ -369,15 +364,19 @@ CAMLprim value _cs_disasm(cs_arch arch, csh handle, const uint8_t * code, size_t
 							for (i = 0; i < lcount; i++) {
 								switch(insn[j-1].detail->x86.operands[i].type) {
 									case X86_OP_REG:
-										tmp = caml_alloc(5, 1);
+										tmp = caml_alloc(4, 1);
 										Store_field(tmp, 0, Val_int(insn[j-1].detail->x86.operands[i].reg));
 										break;
 									case X86_OP_IMM:
-										tmp = caml_alloc(5, 2);
+										tmp = caml_alloc(4, 2);
 										Store_field(tmp, 0, Val_int(insn[j-1].detail->x86.operands[i].imm));
 										break;
+									case X86_OP_FP:
+										tmp = caml_alloc(4, 3);
+										Store_field(tmp, 0, caml_copy_double(insn[j-1].detail->x86.operands[i].fp));
+										break;
 									case X86_OP_MEM:
-										tmp = caml_alloc(5, 3);
+										tmp = caml_alloc(4, 4);
 										tmp2 = caml_alloc(5, 0);
 										Store_field(tmp2, 0, Val_int(insn[j-1].detail->x86.operands[i].mem.segment));
 										Store_field(tmp2, 1, Val_int(insn[j-1].detail->x86.operands[i].mem.base));
@@ -391,16 +390,15 @@ CAMLprim value _cs_disasm(cs_arch arch, csh handle, const uint8_t * code, size_t
 										break;
 								}
 								Store_field(tmp, 1, Val_int(insn[j-1].detail->x86.operands[i].size));
-								Store_field(tmp, 2, Val_int(insn[j-1].detail->x86.operands[i].access));
-								Store_field(tmp, 3, Val_int(insn[j-1].detail->x86.operands[i].avx_bcast));
-								Store_field(tmp, 4, Val_int(insn[j-1].detail->x86.operands[i].avx_zero_opmask));
+								Store_field(tmp, 2, Val_int(insn[j-1].detail->x86.operands[i].avx_bcast));
+								Store_field(tmp, 3, Val_int(insn[j-1].detail->x86.operands[i].avx_zero_opmask));
 								tmp2 = caml_alloc(1, 0);
 								Store_field(tmp2, 0, tmp);
 								Store_field(array, i, tmp2);
 							}
 						} else	// empty array
 							array = Atom(0);
-						Store_field(op_info_val, 16, array);
+						Store_field(op_info_val, 14, array);
 
 						// finally, insert this into arch_info
 						Store_field(arch_info, 0, op_info_val);
@@ -700,19 +698,19 @@ CAMLprim value ocaml_cs_disasm(value _arch, value _mode, value _code, value _add
 				mode |= CS_MODE_MIPS32R6;
 				break;
 			case 11:
-				mode |= CS_MODE_V9;
+				mode |= CS_MODE_MIPSGP64;
 				break;
 			case 12:
-				mode |= CS_MODE_BIG_ENDIAN;
+				mode |= CS_MODE_V9;
 				break;
 			case 13:
-				mode |= CS_MODE_MIPS32;
+				mode |= CS_MODE_BIG_ENDIAN;
 				break;
 			case 14:
-				mode |= CS_MODE_MIPS64;
+				mode |= CS_MODE_MIPS32;
 				break;
 			case 15:
-				mode |= CS_MODE_QPX;
+				mode |= CS_MODE_MIPS64;
 				break;
 			default:
 				caml_invalid_argument("Invalid mode");
@@ -831,19 +829,19 @@ CAMLprim value ocaml_open(value _arch, value _mode)
 				mode |= CS_MODE_MIPS32R6;
 				break;
 			case 11:
-				mode |= CS_MODE_V9;
+				mode |= CS_MODE_MIPSGP64;
 				break;
 			case 12:
-				mode |= CS_MODE_BIG_ENDIAN;
+				mode |= CS_MODE_V9;
 				break;
 			case 13:
-				mode |= CS_MODE_MIPS32;
+				mode |= CS_MODE_BIG_ENDIAN;
 				break;
 			case 14:
-				mode |= CS_MODE_MIPS64;
+				mode |= CS_MODE_MIPS32;
 				break;
 			case 15:
-				mode |= CS_MODE_QPX;
+				mode |= CS_MODE_MIPS64;
 				break;
 			default:
 				caml_invalid_argument("Invalid mode");
