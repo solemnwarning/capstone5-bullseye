@@ -40,7 +40,6 @@ Files: arch/AArch64/AArch64BaseInfo.c
  MCInstrDesc.h
  MCRegisterInfo.c
  MCRegisterInfo.h
- SubtargetFeature.h
 Copyright: 2013, University of Illinois
         2013, Nguyen Anh Quynh <aquynh@gmail.com>
 License: BSD_LLVM
