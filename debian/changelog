@@ -4,7 +4,7 @@ capstone (4.0.1+really+3.0.5-2) unstable; urgency=medium
 
   [ Samuel Henrique ]
   * Add salsa-ci.yml
-  * Configure git-buildpackage for Debian
+  * Configure git-buildpackage for Debian pkg-security-tools
 
   [ Debian Janitor ]
   * Use secure copyright file specification URI.
