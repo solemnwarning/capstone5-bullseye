@@ -17,6 +17,10 @@ capstone (4.0.1+really+3.0.5-2) unstable; urgency=medium
   [ Sandro Tosi ]
   * Drop python2 support; Closes: #936273
 
+  [ Raphaël Hertzog ]
+  * Drop non-existing file in debian/copyright
+  * Avoid a lintian warning on a duplicate word in the changelog
+
  -- Raphaël Hertzog <raphael@offensive-security.com>  Fri, 10 Apr 2020 18:30:01 +0200
 
 capstone (4.0.1+really+3.0.5-1.1) unstable; urgency=medium
