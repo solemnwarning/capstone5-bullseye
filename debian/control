@@ -50,7 +50,7 @@ Description: lightweight multi-architecture disassembly framework - library
   - Distributed under the open source BSD license.
 
 Package: capstone-tool
-Section: libs
+Section: utils
 Architecture: any
 Multi-Arch: allowed
 Depends: ${shlibs:Depends}, ${misc:Depends}
