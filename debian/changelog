@@ -1,3 +1,18 @@
+capstone (4.0.2-1) experimental; urgency=medium
+
+  * Team upload.
+
+  [ Hilko Bengen ]
+  * New upstream version 4.0.2 (Closes: #921596)
+  * Rename library package due to SONAME change
+  * Move capstone-tool to utils section (Closes: #960069)
+  * Update Python shared library patch
+
+  [ Debian Janitor ]
+  * Update standards version to 4.5.0, no changes needed.
+
+ -- Hilko Bengen <bengen@debian.org>  Tue, 19 May 2020 23:39:21 +0200
+
 capstone (4.0.1+really+3.0.5-2) unstable; urgency=medium
 
   * Team upload.
