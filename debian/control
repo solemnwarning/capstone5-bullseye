@@ -17,14 +17,14 @@ Package: libcapstone-dev
 Section: libdevel
 Architecture: any
 Multi-Arch: same
-Depends: libcapstone3 (= ${binary:Version}), ${misc:Depends}
+Depends: libcapstone4 (= ${binary:Version}), ${misc:Depends}
 Description: lightweight multi-architecture disassembly framework - devel files
  Capstone is a lightweight multi-platform, multi-architecture disassembly
  framework.
  .
  These are the development headers and libraries.
 
-Package: libcapstone3
+Package: libcapstone4
 Section: libs
 Architecture: any
 Multi-Arch: same
@@ -64,7 +64,7 @@ Description: lightweight multi-architecture disassembly framework - command line
 Package: python3-capstone
 Section: python
 Architecture: any
-Depends: ${shlibs:Depends}, ${misc:Depends}, ${python3:Depends}, libcapstone3,
+Depends: ${shlibs:Depends}, ${misc:Depends}, ${python3:Depends}, libcapstone4,
  python3-distutils
 XB-Python3-Version: ${python:Versions}
 Description: lightweight multi-architecture disassembly framework - Python bindings
