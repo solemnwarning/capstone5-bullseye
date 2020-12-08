@@ -1,3 +1,10 @@
+capstone (4.0.2-3) unstable; urgency=medium
+
+  * Make build verbose (so blhc can inspect the output)
+  * Add hardening flags
+
+ -- Hilko Bengen <bengen@debian.org>  Tue, 08 Dec 2020 22:47:42 +0100
+
 capstone (4.0.2-2) unstable; urgency=medium
 
   * Upload to unstable
