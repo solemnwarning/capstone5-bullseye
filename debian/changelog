@@ -1,3 +1,13 @@
+capstone (4.0.2-4) unstable; urgency=medium
+
+  * Team upload.
+  * Add patch to make make build independent of filesystem order
+  * Update debian/watch URL
+  * Set harding flags via environment variable, drop patch
+  * Bump Debhelper compat version
+
+ -- Hilko Bengen <bengen@debian.org>  Sat, 25 Dec 2021 15:08:52 +0100
+
 capstone (4.0.2-3) unstable; urgency=medium
 
   * Make build verbose (so blhc can inspect the output)
