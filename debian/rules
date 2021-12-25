@@ -3,7 +3,7 @@
 
 include /usr/share/dpkg/architecture.mk
 
-export DEB_BUILD_MAINT_OPTIONS=hardening=+all
+export DEB_BUILD_MAINT_OPTIONS=hardening=+all,+bindnow
 export MAKEFLAGS := V=1
 
 %:
