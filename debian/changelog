@@ -1,3 +1,13 @@
+capstone (4.0.2-5) unstable; urgency=medium
+
+  * Team upload.
+  * Remove root build requirement
+  * Add bindnow hardening flag
+  * Bring back hardening patch since dpkg-buildflags puts -DFORTIFY_SOURCE into
+    CPPFLAGS
+
+ -- Hilko Bengen <bengen@debian.org>  Sat, 25 Dec 2021 17:44:03 +0100
+
 capstone (4.0.2-4) unstable; urgency=medium
 
   * Team upload.
