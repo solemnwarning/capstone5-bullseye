@@ -2,9 +2,8 @@
 /* By Nguyen Anh Quynh <aquynh@gmail.com>, 2013-2014 */
 
 #include <stdio.h>
-#include <capstone.h>
-
-void print_string_hex(char *comment, unsigned char *str, size_t len);
+#include <capstone/capstone.h>
+#include "cstool.h"
 
 void print_insn_detail_xcore(csh handle, cs_insn *ins)
 {

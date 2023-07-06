@@ -3,9 +3,8 @@
 
 #include <stdio.h>
 
-#include <capstone.h>
-
-void print_string_hex(char *comment, unsigned char *str, size_t len);
+#include <capstone/capstone.h>
+#include "cstool.h"
 
 void print_insn_detail_sysz(csh handle, cs_insn *ins)
 {

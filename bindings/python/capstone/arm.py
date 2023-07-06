@@ -11,6 +11,7 @@ class ArmOpMem(ctypes.Structure):
         ('index', ctypes.c_uint),
         ('scale', ctypes.c_int),
         ('disp', ctypes.c_int),
+        ('lshift', ctypes.c_int),
     )
 
 class ArmOpShift(ctypes.Structure):
@@ -35,6 +36,8 @@ class ArmOp(ctypes.Structure):
         ('type', ctypes.c_uint),
         ('value', ArmOpValue),
         ('subtracted', ctypes.c_bool),
+        ('access', ctypes.c_uint8),
+        ('neon_lane', ctypes.c_int8),
     )
 
     @property
@@ -68,6 +71,7 @@ class CsArm(ctypes.Structure):
         ('cc', ctypes.c_uint),
         ('update_flags', ctypes.c_bool),
         ('writeback', ctypes.c_bool),
+        ('post_index', ctypes.c_bool),
         ('mem_barrier', ctypes.c_int),
         ('op_count', ctypes.c_uint8),
         ('operands', ArmOp * 36),
@@ -75,5 +79,5 @@ class CsArm(ctypes.Structure):
 
 def get_arch_info(a):
     return (a.usermode, a.vector_size, a.vector_data, a.cps_mode, a.cps_flag, a.cc, a.update_flags, \
-        a.writeback, a.mem_barrier, copy_ctypes_list(a.operands[:a.op_count]))
+        a.writeback, a.post_index, a.mem_barrier, copy_ctypes_list(a.operands[:a.op_count]))
 
