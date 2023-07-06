@@ -1,3 +1,15 @@
+capstone (5.0-1~exp1) experimental; urgency=medium
+
+  * Team upload.
+  * New upstream version 5.0
+  * Update watch file
+  * Bump Standards-Version
+  * Rename lib package due to SONAME bump
+  * Update docs file
+  * Update patches
+
+ -- Hilko Bengen <bengen@debian.org>  Thu, 06 Jul 2023 16:07:06 +0200
+
 capstone (4.0.2-5) unstable; urgency=medium
 
   * Team upload.
