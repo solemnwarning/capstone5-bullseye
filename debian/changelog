@@ -1,3 +1,10 @@
+capstone (5.0.1-1~exp1) experimental; urgency=medium
+
+  * Team upload.
+  * New upstream version 5.0.1
+
+ -- Hilko Bengen <bengen@debian.org>  Wed, 23 Aug 2023 10:19:22 +0200
+
 capstone (5.0-1~exp1) experimental; urgency=medium
 
   * Team upload.
