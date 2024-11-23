@@ -3,14 +3,13 @@ Date: Wed, 9 Dec 2020 14:10:03 +0100
 Subject: Enforce order on wildcard operations for reproducible builds
 
 ---
- Makefile        | 48 ++++++++++++++++++++++++------------------------
- cstool/Makefile |  2 +-
- 2 files changed, 25 insertions(+), 25 deletions(-)
+ Makefile | 76 ++++++++++++++++++++++++++++++++--------------------------------
+ 1 file changed, 38 insertions(+), 38 deletions(-)
 
-Index: capstone/Makefile
-===================================================================
---- capstone.orig/Makefile
-+++ capstone/Makefile
+diff --git a/Makefile b/Makefile
+index f84d43c..71abdbf 100644
+--- a/Makefile
++++ b/Makefile
 @@ -117,85 +117,85 @@ LIBNAME = capstone
  
  
