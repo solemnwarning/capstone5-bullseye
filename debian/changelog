@@ -1,3 +1,12 @@
+capstone (5.0.3-1) unstable; urgency=medium
+
+  * Team upload.
+  * New upstream version 5.0.3
+  * Rebase patches
+  * Remove python3-distutils dependency
+
+ -- Hilko Bengen <bengen@debian.org>  Sun, 29 Dec 2024 10:47:28 +0100
+
 capstone (5.0.1-1~exp1) experimental; urgency=medium
 
   * Team upload.
@@ -16,6 +25,13 @@ capstone (5.0-1~exp1) experimental; urgency=medium
   * Update patches
 
  -- Hilko Bengen <bengen@debian.org>  Thu, 06 Jul 2023 16:07:06 +0200
+
+capstone (4.0.2-5.1) unstable; urgency=medium
+
+  * Non-maintainer upload.
+  * Remove vestigial distutils.sysconfig import (Closes: #1059671)
+
+ -- Timo Röhling <roehling@debian.org>  Tue, 20 Feb 2024 21:30:13 +0100
 
 capstone (4.0.2-5) unstable; urgency=medium
 
