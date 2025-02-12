@@ -1,0 +1,21 @@
+From: Hilko Bengen <bengen@debian.org>
+Date: Wed, 12 Feb 2025 09:12:34 +0100
+Subject: Fix spelling
+
+---
+ arch/SH/SHInstPrinter.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/arch/SH/SHInstPrinter.c b/arch/SH/SHInstPrinter.c
+index b975919..7650026 100644
+--- a/arch/SH/SHInstPrinter.c
++++ b/arch/SH/SHInstPrinter.c
+@@ -51,7 +51,7 @@ void SH_get_insn_id(cs_struct* h, cs_insn* insn, unsigned int id)
+ 
+ #ifndef CAPSTONE_DIET
+ static const char* const s_insn_names[] = {
+-	"unknwon",
++	"unknown",
+ 	"add", "add", "addc", "addv", "and",
+ 	"band", "bandnot", "bclr",
+ 	"bf", "bf/s", "bld", "bldnot", "bor", "bornot", "bra", "braf",
