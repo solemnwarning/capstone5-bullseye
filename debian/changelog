@@ -1,3 +1,9 @@
+capstone (5.0.6-1~bullseye1) unstable; urgency=medium
+
+  * Backport to  bullseye.
+
+ -- Daniel Collins <solemnwarning@solemnwarning.net>  Sun, 07 Sep 2025 22:27:27 +0100
+
 capstone (5.0.6-1) unstable; urgency=medium
 
   * New upstream version 5.0.6
